@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Banking System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .container {
+            background: #1f2a40;
+            padding: 25px;
+            border-radius: 12px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0px 0px 20px rgba(0,0,0,0.6);
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+            background: #00c6ff;
+            color: white;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0072ff;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .history {
+            background: #111;
+            padding: 10px;
+            margin-top: 10px;
+            height: 80px;
+            overflow-y: auto;
+            font-size: 12px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Mini Banking System</h2>
+
+    <div id="login">
+        <input type="password" id="pin" placeholder="Enter PIN">
+        <button onclick="login()">Login</button>
+        <p id="loginMsg"></p>
+    </div>
+
+    <div id="dashboard">
+        <h3>Welcome User</h3>
+        <p id="balanceDisplay"></p>
+        <button onclick="deposit()">Deposit</button>
+        <button onclick="withdraw()">Withdraw</button>
+        <button onclick="logout()">Logout</button>
+
+        <div class="history" id="history"></div>
+    </div>
+</div>
+
+<script>
+    let correctPin = "4545";
+    let attempts = 3;
+
+    // Load balance from localStorage
+    let balance = localStorage.getItem("balance");
+    if (balance === null) {
+        balance = 50000;
+    } else {
+        balance = parseInt(balance);
+    }
+
+    function login() {
+        let enteredPin = document.getElementById("pin").value;
+
+        if (enteredPin === correctPin) {
+            document.getElementById("login").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+            updateBalance();
+        } else {
+            attempts--;
+            document.getElementById("loginMsg").innerText =
+                "Wrong PIN! Attempts left: " + attempts;
+
+            if (attempts === 0) {
+                document.getElementById("loginMsg").innerText =
+                    "Card Blocked ❌";
+            }
+        }
+    }
+
+    function updateBalance() {
+        document.getElementById("balanceDisplay").innerText =
+            "Current Balance: ₹" + balance;
+        localStorage.setItem("balance", balance);
+    }
+
+    function deposit() {
+        let amount = parseInt(prompt("Enter deposit amount:"));
+
+        if (amount > 0) {
+            balance += amount;
+            addHistory("Deposited ₹" + amount);
+            updateBalance();
+        } else {
+            alert("Invalid Amount");
+        }
+    }
+
+    function withdraw() {
+        let amount = parseInt(prompt("Enter withdraw amount:"));
+
+        if (amount > balance) {
+            alert("Insufficient Balance ❌");
+        } else if (amount > 0) {
+            balance -= amount;
+            addHistory("Withdrew ₹" + amount);
+            updateBalance();
+        } else {
+            alert("Invalid Amount");
+        }
+    }
+
+    function addHistory(text) {
+        let history = document.getElementById("history");
+        history.innerHTML += text + "<br>";
+    }
+
+    function logout() {
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("login").style.display = "block";
+        document.getElementById("pin").value = "";
+    }
+</script>
+
+</body>
+</html>
